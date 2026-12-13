@@ -1,0 +1,241 @@
+ESPECIFICACIÓN DE REQUISITOS DE SOFTWARE (ERS)
+Proyecto: DoCaT by Bongustec — Capstone «Your 10x Solution»
+Versión: 0.1 — Borrador de alcance para revisar antes de implementar
+Fecha: 13 de diciembre de 2026
+
+Base: ERS original DoCaT y consigna del capstone.
+Decisión confirmada: cada dueño inicia sesión y gestiona sus propias mascotas.
+Las demás decisiones de esta versión son propuestas para reducir el alcance.
+Este documento especifica un sistema futuro; no afirma que ya esté implementado.
+
+1. PROBLEMA Y OBJETIVO
+
+Las chapitas tradicionales ofrecen espacio limitado y requieren reemplazarse para
+actualizar la información. Cuando alguien encuentra una mascota, necesita consultar
+datos útiles y contactar a su dueño con pocos pasos. DoCaT vincula una chapita NFC
+con un perfil web que el dueño puede mantener actualizado.
+
+Usuarios: dueños que administran sus mascotas y personas que encuentran una mascota
+y consultan su perfil sin crear una cuenta.
+
+Objetivo «10x»: reducir los pasos y el tiempo necesarios para identificar una mascota
+y encontrar un contacto, reuniendo la información y los accesos de contacto en una
+sola página. Es una hipótesis de mejora, no un resultado medido. La comparación de
+tiempos antes/después será opcional y deberá hacerse con un procedimiento documentado.
+
+2. ALCANCE: CINCO FUNCIONALIDADES PRINCIPALES
+
+F01. Cuenta del dueño: registro e inicio de sesión.
+F02. Gestión privada: crear, consultar, actualizar y eliminar sus mascotas.
+F03. Chapita: activar su asociación con una mascota mediante un código de un solo uso.
+F04. Rescate: consultar el perfil público, su estado y los medios de contacto.
+F05. Reporte: descargar una ficha PDF de la mascota desde la cuenta del dueño.
+
+Las pruebas, validaciones, persistencia y documentación acompañan estas funciones;
+no representan otros productos ni funcionalidades adicionales para el usuario.
+
+No objetivo explícito: gestionar la fabricación o venta de las chapitas.
+También quedan fuera: pagos, envíos, aplicación móvil nativa, localización GPS,
+seguimiento de escaneos, notificaciones automáticas, IA, transferencias de titularidad,
+recuperación de contraseñas por email y panel de administración comercial.
+Las fotos del MVP serán imágenes de demostración servidas por la aplicación;
+la subida y procesamiento de archivos queda para una etapa posterior.
+
+3. CINCO CONCEPTOS DEL PROGRAMA
+
+Concepto principal 1 — API:
+FastAPI expondrá operaciones HTTP con validación y códigos de respuesta coherentes.
+Evidencia: rutas documentadas y comprobables desde Swagger.
+
+Concepto principal 2 — Base de datos:
+SQLite conservará usuarios, mascotas, chapitas y asociaciones después de reiniciar.
+Evidencia: crear o modificar datos, reiniciar y comprobar que permanecen.
+
+Concepto principal 3 — Autenticación:
+El dueño iniciará sesión; las operaciones privadas requerirán una credencial válida.
+Cada consulta o modificación privada comprobará también la propiedad de la mascota.
+
+Concepto principal 4 — Reportes PDF:
+La aplicación generará una ficha descargable a partir de los datos de la mascota.
+Un PDF explicativo del proyecto, creado por separado, no sustituye esta función.
+
+Reemplazo 1 — Suite de pruebas:
+Pruebas deterministas cubrirán permisos, validación, activación, persistencia y PDF.
+Justificación del reemplazo de caché: el MVP consulta perfiles pequeños; no hay un
+cálculo costoso demostrado que justifique añadir caché. Las pruebas de aislamiento
+entre dueños aportan valor directo al problema.
+
+Total: cinco conceptos, cuatro principales y un reemplazo. El README y el documento
+de entrega deberán incluir concepto → ubicación real en el código una vez construido.
+
+4. REQUISITOS FUNCIONALES
+
+RF01 — Cuenta y acceso privado (F01)
+El sistema permitirá registrar una cuenta con email único y contraseña e iniciar
+sesión. El registro no aceptará que el cliente elija roles privilegiados. Las
+contraseñas se almacenarán con hash, nunca en texto plano. La sesión o token tendrá
+vencimiento. No será necesario iniciar sesión para consultar un perfil público.
+
+RF02 — Gestión y titularidad de mascotas (F02)
+Un dueño autenticado podrá gestionar únicamente sus mascotas. El servidor asignará
+la titularidad desde la identidad autenticada; no confiará en un owner_id enviado
+por el cliente. Cambiar un identificador no permitirá acceder a datos privados,
+editar, borrar o descargar reportes de mascotas ajenas.
+Eliminar una mascota invalidará el acceso público asociado y no liberará la chapita
+para que otra persona pueda apropiársela mediante una nueva activación.
+
+RF03 — Datos del perfil (F02/F04)
+El perfil incluirá nombre de la mascota, foto de demostración, estado
+«normal»/«perdido», notas médicas o de dieta, comportamiento y zona o barrio.
+El dueño definirá un nombre de contacto público y un teléfono principal; podrá
+añadir un contacto alternativo. Se indicará claramente qué campos son públicos.
+No se solicitará dirección exacta. Email de acceso, contraseñas, hashes, identificador
+interno de dueño y código de activación nunca formarán parte de la respuesta pública.
+Se fijarán límites de longitud y formatos para cada campo al definir los modelos.
+
+RF04 — Asociación y activación de chapitas (F03)
+Cada chapita tendrá un UUID público y un código secreto de activación independiente.
+La URL grabada en el NFC contendrá solo el identificador público, nunca el código.
+Para activar, el dueño deberá iniciar sesión, elegir una mascota propia y aportar
+el código correcto. El código será de un solo uso y se guardará como hash.
+La activación será atómica: dos solicitudes simultáneas no podrán adjudicar la misma
+chapita a dos dueños. Se limitarán los intentos de activación; no se publicarán los
+códigos en logs, perfiles ni respuestas de error.
+En el MVP: una chapita se asociará como máximo a una mascota y una mascota tendrá
+como máximo una chapita activa. No habrá transferencias ni reasignaciones.
+Las chapitas de demostración se provisionarán mediante un comando local, sin panel
+de administración. Los secretos de demo se suministrarán por variables de entorno.
+
+RF05 — Consulta pública por URL o NFC (F04)
+Al abrir la URL de una chapita activa se mostrará el perfil actual de su mascota,
+sin login. Un UUID inexistente o una asociación dada de baja devolverá 404.
+Una chapita todavía no activada mostrará una pantalla sin datos personales y un
+acceso al flujo de activación autenticado; escanear no concederá propiedad.
+La dirección podrá abrirse manualmente: el chip físico no será requisito para
+evaluar el backend. Un perfil accesible desde un teléfono requiere que ese teléfono
+pueda alcanzar el servidor; localhost en el teléfono no apunta a la computadora.
+
+RF06 — Contacto y estado perdido (F04)
+El perfil mostrará un enlace de WhatsApp con un mensaje predefinido y un enlace de
+llamada para el contacto principal; el alternativo aparecerá solo si está cargado.
+El sistema generará los enlaces, no enviará mensajes automáticamente ni garantizará
+que WhatsApp esté instalado. El enlace de llamada estará disponible de forma visible.
+El estado «perdido» se mostrará con texto y un indicador visual; no dependerá solo
+del color. Este estado solo lo podrá modificar el dueño autenticado.
+
+RF07 — Ficha PDF (F05)
+El dueño podrá solicitar un PDF con nombre, foto de demostración, estado, notas de
+rescate y contactos públicos de una mascota propia. Se generará desde los datos
+actuales y se devolverá como application/pdf con un nombre de archivo descriptivo.
+La ficha no incluirá credenciales ni códigos de activación. La generación se hará
+bajo demanda; no habrá envíos de email ni tareas programadas en el núcleo del MVP.
+
+5. REQUISITOS NO FUNCIONALES
+
+RNF01 — Interfaz mínima y móvil
+Habrá un perfil público legible en teléfono y formularios sencillos para el dueño.
+La API se documentará en /docs. No se requiere un diseño visual elaborado.
+
+RNF02 — Autorización y privacidad
+Los UUID dificultan la enumeración de enlaces, pero no sustituyen la autenticación
+ni las comprobaciones de titularidad. Cualquier persona que conozca un enlace público
+podrá ver sus datos públicos: esto debe explicarse al dueño antes de publicarlos.
+La demo utilizará personas, teléfonos e imágenes ficticios o datos propios autorizados.
+
+RNF03 — Validación y errores
+Entradas inválidas devolverán 400 con error JSON. Recursos creados: 201; lecturas y
+modificaciones: 200; borrado: 204 sin cuerpo; credenciales ausentes o inválidas: 401.
+Un recurso privado ajeno se tratará como 404 para no confirmar su existencia.
+Un código incorrecto devolverá un error genérico sin divulgar su valor; una chapita
+ya asociada devolverá 409. Límites de intentos: 429. Los formatos se documentarán.
+
+RNF04 — Persistencia e integridad
+La base de datos impondrá unicidad de emails, UUIDs y asociaciones. La activación
+consumirá el código y vinculará la chapita dentro de la misma transacción.
+La base local, credenciales, archivos .env y PDFs generados no se versionarán.
+
+RNF05 — Rendimiento verificable
+Se buscará un perfil ligero, con recursos menores a 2 MB. El tiempo de carga se
+medirá indicando dispositivo, red y entorno. No se garantizarán dos segundos en
+cualquier conexión ni se prometerá capacidad de producción sin medirla.
+
+RNF06 — Ejecución y costo
+El sistema podrá instalarse y ejecutarse con uno o dos comandos documentados.
+Solo se usarán herramientas gratuitas sin tarjeta de crédito. Habrá datos de demo
+y pruebas ejecutables con un comando. El desarrollo se limitará a un MVP compatible
+con aproximadamente tres semanas de trabajo parcial, sin comprometer una fecha.
+
+6. TECNOLOGÍAS PROPUESTAS
+
+Python + FastAPI: API, validación y documentación OpenAPI/Swagger.
+SQLite: persistencia local y asociaciones entre entidades.
+HTML + CSS con plantillas: interfaz móvil mínima, sin frontend complejo separado.
+Biblioteca de hash de contraseñas y sesión/token: selección al diseñar autenticación.
+ReportLab: generación de la ficha PDF dentro de la aplicación.
+pytest + cliente HTTP: pruebas aisladas con base de datos temporal.
+NFC: almacena una URL; la información editable reside en la base de datos.
+
+El NTAG213 y la fabricación 3D pertenecen al emprendimiento físico. Compatibilidad
+de lectura, resistencia al agua y durabilidad necesitarán pruebas propias; esta ERS
+de software no afirma lectura universal ni impermeabilidad garantizada.
+
+7. PRUEBAS DE ACEPTACIÓN MÍNIMAS
+
+PA01. Registrar un dueño, iniciar sesión y crear una mascota; reiniciar y comprobar
+      que tanto la cuenta como la mascota siguen existiendo.
+PA02. Un segundo dueño no puede consultar datos privados, editar, borrar ni descargar
+      la ficha de la mascota del primero, aunque conozca su identificador.
+PA03. Sin login, consultar el perfil público de una chapita activa funciona, pero
+      editar o descargar el reporte privado devuelve 401.
+PA04. Una chapita sin activar no revela información personal. Con login y código
+      válido se vincula; con código incorrecto no cambia la base de datos.
+PA05. Reutilizar un código consumido o intentar activar una chapita ya asociada no
+      sobrescribe su propietario. Dos activaciones simultáneas dejan una sola asociación.
+PA06. Modificar los datos de la mascota cambia su perfil público sin cambiar la URL.
+PA07. Marcar «perdido» hace visible el texto y la alerta en la página pública.
+PA08. Los enlaces de contacto se generan con los datos públicos y existe alternativa
+      de llamada, sin suponer que WhatsApp esté instalado.
+PA09. El PDF abre correctamente, contiene los datos actuales y no contiene secretos.
+PA10. Datos inválidos no producen cambios parciales; los códigos HTTP coinciden
+      con la documentación. El acceso público inválido o dado de baja devuelve 404.
+PA11. Las respuestas públicas no incluyen datos de acceso, hashes, códigos ni
+      información interna. Los límites de intentos devuelven 429 al superarse.
+
+8. HITOS Y ENTREGA
+
+M1. Revisar esta ERS y redactar una página con problema, usuarios, objetivo de mejora,
+    cinco conceptos y no objetivo. Resolver las decisiones del apartado 9.
+M2. Construir un recorrido completo mínimo: endpoint → lógica → SQLite → respuesta.
+M3. Completar autenticación, titularidad, activación, perfil y PDF en pasos probados.
+M4. Preparar README, datos ficticios y una demostración reproducible de cinco minutos.
+M5. Revisar los requisitos y preparar la entrega para el portal.
+
+Entregables exigidos por la consigna:
+- Repositorio público con código y README, tabla de conceptos y ubicación en el código.
+- Documento de una o dos páginas «My 10x Solution - Nombre Apellido», en .md o .docx.
+- Instrucciones exactas de ejecución, datos de demo y recorrido de cinco minutos.
+- No se entrega el código como ZIP y no hay presentación en vivo.
+
+Esta ERS es un documento de trabajo más detallado; no sustituye el resumen breve.
+La publicación en GitHub requerirá una instrucción nueva del usuario: continúa
+vigente la indicación anterior de no subir archivos a su cuenta.
+
+9. DECISIONES ANTES DE IMPLEMENTAR
+
+Confirmada: cada dueño gestiona sus propias mascotas con inicio de sesión.
+Propuestas por revisar:
+- Registro de cuentas, además de login; sin email de confirmación para el MVP.
+- Activación con código privado separado de la URL pública.
+- Una mascota por chapita y una chapita activa por mascota; sin transferencias.
+- PDF privado solicitado por el dueño, con la información de rescate pública.
+- Fotos de demostración locales; sin carga de archivos en la primera versión.
+- Datos mínimos, límites de campos y forma de aprovisionar chapitas para la demo.
+
+10. REFERENCIAS DE DISEÑO
+
+Consigna: «Your 10x Solution», apartados 2 a 6.
+ERS original: «DoCaT by Bongustec (MVP)», conservada sin cambios.
+Autorización por recurso y uso de UUIDs:
+https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html
+Autenticación con FastAPI:
+https://fastapi.tiangolo.com/tutorial/security/
