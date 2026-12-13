@@ -93,7 +93,7 @@ def test_pdf_contains_current_data_and_no_secrets(client, pet, tag):
     assert "attachment" in r.headers["content-disposition"]
     reader = PdfReader(BytesIO(r.content))
     text = "\n".join(p.extract_text() for p in reader.pages)
-    assert "Ámbar & <amiga>" in text and "perdido" in text and data["phone"] in text
+    assert "Ámbar & <amiga>" in text and "Missing" in text and data["phone"] in text
     assert len(reader.pages[0].images) == 1
     for secret in [user["password"], user["token"], user["email"], tag["code"]]:
         assert secret not in text

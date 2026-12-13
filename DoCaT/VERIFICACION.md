@@ -45,3 +45,17 @@ la carga con usuarios reales. No se midió una mejora de 10x ni se certificó un
 de carga. Falta revisar con el estudiante las decisiones del MVP y preparar el
 documento breve de entrega. No se realizaron operaciones de staging, commits ni
 publicación en GitHub durante esta implementación.
+
+## Actualización de frontend en inglés
+
+Se incorporó el logo original proporcionado, los colores verde `#1B493C` y coral
+`#FD6D48`, y Nunito Sans local con licencia OFL. La portada, cuenta, formularios,
+activación, perfiles públicos, mensajes, ficha PDF y texto de contacto están en inglés.
+Los datos introducidos por usuarios se conservan en su idioma original.
+
+La suite mantiene 78 pruebas aprobadas después de actualizar las expectativas de
+idioma. El recorrido del navegador también comprueba errores de credenciales y de
+código, confirmación de eliminación, cancelación, Escape, registro y vistas de
+390 px de ancho. Se guardaron e inspeccionaron capturas de portada, panel, editor y
+perfil público en `output/browser-check/`. Se renderizó y revisó la ficha PDF en inglés.
+No se ejecutaron git add, commits ni operaciones de publicación.

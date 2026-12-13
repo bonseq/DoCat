@@ -1,46 +1,67 @@
 {% extends "base.html" %}
+{% block navigation %}
+<nav aria-label="Main navigation" id="guest-nav"><a href="#how-it-works">How it works</a><a class="button small secondary" href="#auth">Your account {{ icon('arrow') }}</a></nav>
+<nav aria-label="Your account" id="owner-nav" hidden><button type="button" class="nav-link" data-open="activation-dialog">Activate a tag</button><button id="logout" type="button" class="icon-button" aria-label="Log out" title="Log out">{{ icon('logout') }}</button></nav>
+{% endblock %}
 {% block content %}
-<section class="intro"><p class="eyebrow">IDENTIDAD DIGITAL PARA MASCOTAS</p><h1>Su información,<br>a un toque de distancia.</h1><p>Gestioná sus datos y vinculá su chapita para facilitar el contacto con tu familia.</p></section>
-<p id="message" role="status" aria-live="polite"></p>
-<section id="auth" class="panel narrow">
-  <h2>Tu cuenta de DoCaT</h2><p>No necesitás una cuenta para consultar un perfil público.</p>
-  <form id="auth-form">
-    <label>Email<input name="email" type="email" required autocomplete="username" maxlength="254"></label>
-    <label>Contraseña<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
-    <p class="muted">Entre 12 y 128 caracteres. Tu sesión dura una hora por defecto y se borra del navegador al recargar esta página.</p>
-    <div class="actions"><button name="action" value="login">Iniciar sesión</button><button class="secondary" name="action" value="register">Crear cuenta</button></div>
-  </form>
-</section>
-<div id="dashboard" hidden>
-  <div class="actions"><h2 id="account"></h2><button id="logout" class="secondary">Cerrar sesión</button></div>
-  <section class="panel"><h2>Mis mascotas</h2><div id="pets" class="pet-grid"></div></section>
-  <section class="panel"><h2 id="form-title">Crear una mascota</h2>
-    <p>Estos datos estarán disponibles para cualquiera que conozca el enlace de su chapita una vez activada. No incluyas una dirección exacta ni información que quieras mantener privada.</p>
-    <form id="pet-form">
-      <div class="fields">
-        <label>Nombre de la mascota<input name="name" required maxlength="100"></label>
-        <div class="select-field"><label for="pet-photo">Imagen de demostración</label><select id="pet-photo" name="photo"><option value="dog">Perro</option><option value="cat">Gato</option></select></div>
-        <label>Nombre público de contacto<input name="contact_name" required maxlength="100"></label>
-        <label>Teléfono internacional<input name="phone" type="tel" placeholder="+5493510000000" pattern="\+[1-9][0-9]{7,14}" required maxlength="16"></label>
-        <label>Contacto alternativo (opcional)<input name="alternate_name" maxlength="100"></label>
-        <label>Teléfono alternativo (opcional)<input name="alternate_phone" type="tel" pattern="\+[1-9][0-9]{7,14}" maxlength="16"></label>
-        <label>Zona o barrio<input name="area" maxlength="100"></label>
-        <div class="select-field"><label for="pet-status">Estado</label><select id="pet-status" name="status"><option value="normal">Normal</option><option value="perdido">Perdido</option></select></div>
+<div id="message" class="notification" role="status" aria-live="polite" hidden><span id="message-text"></span><button type="button" id="dismiss-message" class="icon-button" aria-label="Dismiss message">{{ icon('close') }}</button></div>
+<div id="guest-view">
+  <section class="welcome-layout" aria-label="Welcome to DoCaT">
+    <div class="welcome-story">
+      <h1>Their way home<br>starts with you.</h1>
+      <p>A tiny tag with their whole story. Keep your pet’s details up to date, so a helping hand knows just who to call.</p>
+      <div class="tag-scene" aria-label="DoCaT pet identification tag illustration" role="img">
+        <div class="scene-orbit"></div><div class="scene-orbit inner"></div>
+        <div class="tag-object"><span class="tag-ring"></span><span class="tag-hole"></span><span class="tag-logo"><img src="/assets/docat-logo-original.png" alt="" width="343" height="303"></span><span class="tag-caption">Always close.</span></div>
+        <div class="tap-note">{{ icon('tag') }}<span>One tap.<br>A familiar voice.</span></div>
+        <span class="scene-spark spark-one">✳</span><span class="scene-spark spark-two">+</span>
       </div>
-      <label>Cuidados médicos y dieta<textarea name="medical_notes" maxlength="1000" rows="3"></textarea></label>
-      <label>Comportamiento<textarea name="behavior_notes" maxlength="1000" rows="3"></textarea></label>
-      <label class="check"><input id="public-consent" name="public_consent" type="checkbox" required>Acepto publicar los datos de rescate y contacto en el perfil de esta mascota.</label>
-      <div class="actions"><button type="submit">Guardar mascota</button><button id="cancel-edit" type="button" class="secondary">Limpiar formulario</button></div>
-    </form>
+      <div class="story-footnote"><span class="pet-mini"><img src="/assets/dog.png" alt="" width="32" height="32"><img src="/assets/cat.png" alt="" width="32" height="32"></span><span>For every dog. And every cat.</span></div>
+    </div>
+    <section id="auth" class="auth-panel" aria-labelledby="auth-title">
+      <span class="welcome-paw">{{ icon('paw') }}</span>
+      <h2 id="auth-title">Good to see you.</h2>
+      <p id="auth-description">Log in to look after their little corner of the world.</p>
+      <div class="auth-tabs" role="group" aria-label="Account options"><button id="mode-login" type="button" aria-pressed="true">Log in</button><button id="mode-register" type="button" aria-pressed="false">Create account</button></div>
+      <form id="auth-form">
+        <label for="account-email">Email address</label><input id="account-email" name="email" type="email" required autocomplete="username" maxlength="254" placeholder="you@example.com">
+        <label for="account-password">Password</label><div class="password-field"><input id="account-password" name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password" placeholder="Your password"><button type="button" id="toggle-password" class="icon-button" aria-label="Show password" aria-pressed="false">{{ icon('eye') }}</button></div>
+        <p class="field-hint" id="password-hint">Use between 12 and 128 characters.</p>
+        <p id="auth-form-error" class="form-error" role="alert" hidden></p>
+        <button id="auth-submit" type="submit" class="button full"><span>Log in to DoCaT</span>{{ icon('arrow') }}</button>
+      </form>
+      <p class="auth-safety">{{ icon('shield') }} Your account is private. You choose the details on their public profile.</p>
+      <div class="found-pet"><strong>Found a pet?</strong><p>Open the link on their tag. You won’t need an account to contact their family.</p></div>
+    </section>
   </section>
-  <section id="activation" class="panel"><h2>Activar una chapita</h2><p>Usá el identificador de la chapita y el código privado entregado por separado. El código se puede usar una sola vez.</p>
-    <form id="activation-form">
-      <div class="select-field"><label for="activation-pet">Tu mascota</label><select name="pet_id" id="activation-pet" required></select></div>
-      <label>Identificador público (UUID)<input name="public_id" required maxlength="36"></label>
-      <label>Código privado<input name="code" type="password" required minlength="16" maxlength="128" autocomplete="off"></label>
-      <button type="submit">Vincular chapita</button>
-    </form>
+  <section id="how-it-works" class="how-section" aria-labelledby="how-title"><h2 id="how-title">A small thing that makes a difference.</h2>
+    <ol class="how-steps"><li><span class="step-number">1</span><div><h3>Tell their story</h3><p>Create a profile with contact details and the little things that matter.</p></div></li><li><span class="step-number">2</span><div><h3>Make it theirs</h3><p>Activate their tag with its private code. Their link stays the same.</p></div></li><li><span class="step-number">3</span><div><h3>Keep a connection</h3><p>A finder opens the tag’s link and can call or message you.</p></div></li></ol>
   </section>
 </div>
+<section id="dashboard" class="dashboard" hidden aria-labelledby="dashboard-title">
+  <div class="dashboard-heading"><div><p class="greeting">Your little family, all together.</p><h1 id="dashboard-title">Your pets</h1><p id="account" class="account-email"></p></div><button type="button" class="button" id="new-pet">{{ icon('plus') }} Add a pet</button></div>
+  <div id="pets" class="pet-grid" aria-live="polite"></div>
+  <aside class="tag-help"><span class="help-icon">{{ icon('tag') }}</span><div><h2>A new tag to call their own?</h2><p>Connect it to a pet’s profile using the private activation code.</p></div><button class="button secondary" type="button" data-open="activation-dialog">Activate a tag {{ icon('arrow') }}</button></aside>
+  <p class="session-note">{{ icon('shield') }} Only you can manage these profiles. For your privacy, refreshing this page requires logging in again.</p>
+</section>
+<dialog id="pet-dialog" class="app-dialog" aria-labelledby="form-title">
+  <div class="dialog-heading"><div><p class="dialog-intro">The details that bring you together.</p><h2 id="form-title">Add a pet</h2></div><button type="button" class="icon-button" data-close="pet-dialog" aria-label="Close pet form">{{ icon('close') }}</button></div>
+  <form id="pet-form">
+    <fieldset><legend>Meet your pet</legend><div class="fields"><div><label for="pet-name">Pet’s name</label><input id="pet-name" name="name" required maxlength="100" placeholder="e.g. Luna"></div><div><label for="pet-photo">Demo portrait</label><select id="pet-photo" name="photo"><option value="dog">Dog</option><option value="cat">Cat</option></select></div><div><label for="pet-area">Neighbourhood</label><input id="pet-area" name="area" maxlength="100" placeholder="A general area, not your address"></div><div><label for="pet-status">Status</label><select id="pet-status" name="status"><option value="normal">Not reported missing</option><option value="perdido">Missing</option></select></div></div></fieldset>
+    <fieldset><legend>A familiar person to call</legend><div class="fields"><div><label for="contact-name">Public contact name</label><input id="contact-name" name="contact_name" required maxlength="100" placeholder="The name a finder will see"></div><div><label for="contact-phone">International phone number</label><input id="contact-phone" name="phone" type="tel" placeholder="+442079460123" pattern="\+[1-9][0-9]{7,14}" required maxlength="16"><p class="field-hint">Include + and your country code, without spaces.</p></div><div><label for="alternate-name">Alternative contact name <span>(optional)</span></label><input id="alternate-name" name="alternate_name" maxlength="100"></div><div><label for="alternate-phone">Alternative phone number <span>(optional)</span></label><input id="alternate-phone" name="alternate_phone" type="tel" pattern="\+[1-9][0-9]{7,14}" maxlength="16"></div></div></fieldset>
+    <fieldset><legend>The little things that help</legend><label for="pet-medical">Medical care and diet</label><textarea id="pet-medical" name="medical_notes" maxlength="1000" rows="3" placeholder="Anything a finder should know to care for them"></textarea><label for="pet-behavior">Behaviour and approaching your pet</label><textarea id="pet-behavior" name="behavior_notes" maxlength="1000" rows="3" placeholder="e.g. A little shy. Let her come to you."></textarea></fieldset>
+    <div class="privacy-note">{{ icon('info') }}<p>These rescue details will be visible to anyone with the tag’s link once it is activated. Leave out your exact address and anything you want to keep private.</p></div>
+    <label class="check"><input id="public-consent" name="public_consent" type="checkbox" required><span>I agree to share these rescue and contact details on my pet’s public profile.</span></label>
+    <p id="pet-form-error" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-edit">Cancel</button><button type="submit" class="button">Save pet {{ icon('check') }}</button></div>
+  </form>
+</dialog>
+<dialog id="activation-dialog" class="app-dialog compact" aria-labelledby="activation-title">
+  <div class="dialog-heading"><div><span class="dialog-symbol">{{ icon('tag') }}</span><h2 id="activation-title">Make it their tag.</h2></div><button type="button" class="icon-button" data-close="activation-dialog" aria-label="Close activation form">{{ icon('close') }}</button></div>
+  <p>Choose your pet, then enter the details that came with their tag. The private code can only be used once.</p>
+  <form id="activation-form"><label for="activation-pet">Your pet</label><select name="pet_id" id="activation-pet" required></select><label for="activation-id">Tag ID</label><input id="activation-id" name="public_id" required maxlength="36" placeholder="The identifier in your tag’s link"><p class="field-hint">The long identifier at the end of your tag’s link.</p><label for="activation-code">Private activation code</label><input id="activation-code" name="code" type="password" required minlength="16" maxlength="128" autocomplete="off"><p class="field-hint">Keep this code private. It is different from the public tag ID.</p><p id="activation-form-error" class="form-error" role="alert" hidden></p><button id="activate-submit" class="button full" type="submit">Activate tag {{ icon('arrow') }}</button></form>
+  <p id="activation-empty" class="privacy-note" hidden>Add a pet first, then come back to connect their tag.</p>
+</dialog>
+<dialog id="delete-dialog" class="app-dialog compact" aria-labelledby="delete-title"><div class="dialog-heading"><h2 id="delete-title">Remove this profile?</h2><button type="button" class="icon-button" data-close="delete-dialog" aria-label="Close removal confirmation">{{ icon('close') }}</button></div><p id="delete-description"></p><p class="privacy-note">Their tag will be permanently deactivated and cannot be assigned again. This cannot be undone.</p><p id="delete-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="button secondary" data-close="delete-dialog">Keep profile</button><button type="button" id="confirm-delete" class="button danger">Remove profile</button></div></dialog>
 {% endblock %}
 {% block scripts %}<script src="/assets/app.js" defer></script>{% endblock %}

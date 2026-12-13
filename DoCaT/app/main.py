@@ -62,10 +62,16 @@ def create_app(settings=None, *, clock=time.time):
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request, exc):
+        if request.url.path.startswith("/p/") and exc.status_code in (400, 404):
+            return templates.TemplateResponse(request=request, name="error.html",
+                                              context={"code": exc.status_code}, status_code=exc.status_code)
         return JSONResponse({"error": str(exc.detail)}, status_code=exc.status_code, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def input_error(request, exc):
+        if request.url.path.startswith("/p/"):
+            return templates.TemplateResponse(request=request, name="error.html",
+                                              context={"code": 400}, status_code=400)
         return JSONResponse({"error": "Datos inválidos: " + exc.errors()[0]["msg"]}, status_code=400)
 
     @app.exception_handler(ValidationError)

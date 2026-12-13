@@ -1,0 +1,6 @@
+{% macro icon(name, class_name='') -%}
+<svg class="icon {{ class_name }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+{% macro brand() -%}
+<a class="brand" href="/" aria-label="DoCaT home"><span class="brand-mark"><img src="/assets/docat-logo-original.png" alt="" width="343" height="303"></span><span class="brand-word">Do<span>CaT</span></span></a>
+{%- endmacro %}

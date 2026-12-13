@@ -82,7 +82,7 @@ def activate_tag(database, owner_id, public_id, body):
 
 
 def contact_links(pet):
-    message = quote(f"Hola, encontré a {pet['name']}. Me comunico desde su chapita DoCaT.", safe="")
+    message = quote(f"Hi, I found {pet['name']}. I'm contacting you through their DoCaT tag.", safe="")
     def whatsapp(phone):
         return f"https://wa.me/{phone[1:]}?text={message}"
     alternate = pet["alternate_phone"]

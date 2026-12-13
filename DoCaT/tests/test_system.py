@@ -10,7 +10,9 @@ from app.security import digest
 def test_home_assets_and_health(client):
     assert client.get("/health").json() == {"status": "ok", "name": "DoCaT"}
     r = client.get("/")
-    assert r.status_code == 200 and "Tu cuenta de DoCaT" in r.text
+    assert r.status_code == 200 and "Good to see you." in r.text
+    assert '<html lang="en">' in r.text
+    assert client.get("/assets/docat-logo-original.png").status_code == 200
     assert "script-src 'self'" in r.headers["content-security-policy"]
     assert r.headers["cache-control"] == "no-store"
     assert r.headers["referrer-policy"] == "no-referrer"
@@ -33,7 +35,11 @@ def test_openapi_matches_runtime(client):
 @pytest.mark.parametrize("path", ["/p/not-a-uuid", "/api/public/tags/not-a-uuid", "/api/auth/me"])
 def test_errors_have_json_message(client, path):
     r = client.get(path)
-    assert r.status_code in (400, 401) and isinstance(r.json()["error"], str)
+    assert r.status_code in (400, 401)
+    if path.startswith("/p/"):
+        assert '<html lang="en">' in r.text and "tag link" in r.text
+    else:
+        assert isinstance(r.json()["error"], str)
 
 
 def test_malformed_json(client):

@@ -62,14 +62,14 @@ local; un usuario de la API no puede crear inventario.
 Con los datos de demostración ya preparados:
 
 1. Abrí `/` e iniciá sesión con el email y la contraseña configurados en `.env`.
-2. Verificá que aparece Luna. Editá su zona o sus notas y guardá.
-3. En **Activar una chapita**, elegí Luna, pegá el UUID impreso por el comando y
+2. Verificá que aparece Luna. Pulsá **Edit**, modificá su zona o sus notas y usá **Save pet**.
+3. En **Activate a tag**, elegí Luna, pegá el UUID impreso por el comando y
    usá el código privado de `.env`. La chapita queda vinculada una sola vez.
-4. Abrí **Perfil público** o `/p/{uuid}` en otra pestaña: no requiere sesión.
+4. Abrí **View public profile** o `/p/{uuid}` en otra pestaña: no requiere sesión.
    Verificá los enlaces de WhatsApp y llamada sin contactar a personas reales.
-5. Volvé a tu cuenta, marcá **Perdido** y consultá nuevamente el perfil: cambia
+5. Volvé a tu cuenta, marcá **Missing** y consultá nuevamente el perfil: cambia
    el estado sin cambiar la dirección de la chapita.
-6. Descargá **Ficha PDF** desde la cuenta y comprobá que contiene los datos actuales.
+6. Descargá **Pet sheet** desde la cuenta y comprobá que contiene los datos actuales.
 7. Cerrá sesión, creá otra cuenta y verificá que no aparecen las mascotas anteriores.
 
 Los datos de rescate serán visibles para cualquiera que conozca el enlace de una
@@ -110,6 +110,8 @@ Authorization: Bearer <token devuelto por login>
 
 La base solo conserva su SHA-256 y su vencimiento. La sesión dura una hora por
 defecto, sobrevive a un reinicio y puede revocarse con logout.
+El frontend está en inglés y utiliza el logo original, sus colores verde y coral, y Nunito Sans local. Los formularios de mascotas y activación se abren en diálogos; la eliminación pide confirmación. El diseño y los recursos están documentados en [DESIGN.md](DESIGN.md).
+
 La interfaz mantiene el token solo en memoria: recargar la página requiere iniciar
 sesión otra vez. No lo escribe en cookies ni localStorage. El token anterior expira
 en el servidor aunque se pierda al recargar.
@@ -243,6 +245,8 @@ SQLite se crea por defecto en `data/docat.db`. La configuración y la demo carga
 datos, sesiones y límites. No hay un comando que borre la base automáticamente.
 
 La fuente DejaVu Sans se distribuye con su licencia en `assets/fonts/LICENSE.txt`.
+Nunito Sans incluye su licencia OFL en `assets/fonts/NunitoSans-LICENSE.txt`.
+El logo proporcionado se conserva sin modificaciones en `assets/docat-logo-original.png`.
 Las ilustraciones de perro y gato son recursos de demostración del proyecto.
 
 ## Alcance pendiente

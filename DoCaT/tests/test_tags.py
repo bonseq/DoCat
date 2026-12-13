@@ -22,7 +22,7 @@ def activate(client, user, pet, tag):
 def test_new_tag_has_no_personal_data(client, tag):
     assert client.get(f"/api/public/tags/{tag['id']}").json() == {"state": "new", "pet": None}
     r = client.get(f"/p/{tag['id']}")
-    assert r.status_code == 200 and "todavía no está activada" in r.text
+    assert r.status_code == 200 and "hasn’t been activated yet" in r.text
     assert tag["code"] not in r.text
 
 
@@ -97,7 +97,7 @@ def test_public_updates_and_html_escape(client, pet, tag):
     name = '<script>alert("x")</script>'
     client.patch(f"/api/pets/{data['id']}", json={"name": name, "status": "perdido"}, headers=user["headers"])
     r = client.get(f"/p/{tag['id']}")
-    assert r.status_code == 200 and "MASCOTA REPORTADA COMO PERDIDA" in r.text
+    assert r.status_code == 200 and "Reported missing" in r.text
     assert name not in r.text and "&lt;script&gt;" in r.text
     assert client.get(f"/api/public/tags/{tag['id']}").json()["pet"]["name"] == name
 

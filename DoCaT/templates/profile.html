@@ -1,32 +1,24 @@
 {% extends "base.html" %}
-{% block title %}{% if profile.pet %}{{ profile.pet.name }} · DoCaT{% else %}Chapita sin activar · DoCaT{% endif %}{% endblock %}
+{% block title %}{% if profile.pet %}Meet {{ profile.pet.name }} — DoCaT{% else %}Your new tag — DoCaT{% endif %}{% endblock %}
 {% block content %}
 {% if profile.state == 'new' %}
-<section class="panel narrow">
-  <p class="eyebrow">UNA NUEVA HISTORIA</p>
-  <h1>Esta chapita todavía no está activada.</h1>
-  <p>Si es tuya, ingresá a tu cuenta y usá el código privado que recibiste con ella.</p>
-  <a class="button" href="/?tag={{ public_id }}#activation">Activar mi chapita</a>
-  <p class="muted">Escanearla no permite acceder a datos privados ni otorga su propiedad.</p>
-</section>
+<section class="unclaimed"><span class="unclaimed-icon">{{ icon('tag') }}</span><h1>A little tag,<br>ready for a new friend.</h1><p>This tag hasn’t been activated yet. If it’s yours, log in and use the private code that came with it.</p><a class="button" href="/?tag={{ public_id }}#auth">Activate my tag {{ icon('arrow') }}</a><p class="muted">Finding or scanning a tag does not give access to someone else’s account.</p></section>
 {% else %}
 {% set pet = profile.pet %}
-<article class="panel narrow rescue">
-  {% if pet.status == 'perdido' %}<p class="lost" role="status">MASCOTA REPORTADA COMO PERDIDA</p>{% endif %}
-  <img class="pet-photo" src="/assets/{{ pet.photo }}.png" alt="Ilustración de demostración de {{ pet.name }}" width="160" height="160">
-  <p class="eyebrow">MI PERFIL DE RESCATE</p>
-  <h1>Hola, soy {{ pet.name }}.</h1>
-  <p>Si me encontraste, estos datos pueden ayudarte a contactar a mi familia.</p>
-  {% if pet.area %}<h2>Mi zona</h2><p>{{ pet.area }}</p>{% endif %}
-  {% if pet.medical_notes %}<h2>Cuidados y dieta</h2><p class="preline">{{ pet.medical_notes }}</p>{% endif %}
-  {% if pet.behavior_notes %}<h2>Cómo acercarte</h2><p class="preline">{{ pet.behavior_notes }}</p>{% endif %}
-  <section class="contact"><h2>Contactar a {{ pet.contact_name }}</h2><p>{{ pet.phone }}</p>
-    <div class="actions"><a class="button" href="{{ pet.links.whatsapp }}" rel="noreferrer">WhatsApp</a><a class="button secondary" href="{{ pet.links.call }}">Llamar</a></div>
-  </section>
-  {% if pet.alternate_phone %}<section class="contact"><h2>Contacto alternativo: {{ pet.alternate_name }}</h2><p>{{ pet.alternate_phone }}</p>
-    <div class="actions"><a class="button" href="{{ pet.links.alternate_whatsapp }}" rel="noreferrer">WhatsApp alternativo</a><a class="button secondary" href="{{ pet.links.alternate_call }}">Llamar</a></div>
-  </section>{% endif %}
-  <p class="muted">Datos de rescate publicados por su dueño. La imagen es una ilustración de demostración.</p>
+<article class="rescue-page">
+  {% if pet.status == 'perdido' %}<div class="missing-banner" role="status">{{ icon('info') }}<div><strong>Reported missing</strong><span>If you’re with {{ pet.name }}, please contact their family below.</span></div></div>{% endif %}
+  <div class="rescue-layout">
+    <aside class="pet-portrait"><img class="rescue-photo" src="/assets/{{ pet.photo }}.png" alt="Demo illustration of {{ pet.name }}" width="320" height="320"><span class="portrait-label">A little someone. A whole lot of love.</span><p class="portrait-caption">Demo portrait · Photos aren’t available yet.</p></aside>
+    <div class="rescue-intro"><span class="profile-status {% if pet.status == 'perdido' %}is-missing{% endif %}"><span class="status-dot"></span>{% if pet.status == 'perdido' %}Help me get home{% else %}My DoCaT profile{% endif %}</span><h1>Hi, I’m {{ pet.name }}.</h1><p>Thanks for looking out for me. Here’s how to get in touch with my family.</p>
+      {% if pet.area %}<p class="pet-area">{{ icon('location') }}{{ pet.area }}</p>{% endif %}
+      <section class="contact-card" aria-label="Main contact"><span class="contact-caption">My person</span><h2>{{ pet.contact_name }}</h2><p class="contact-number">{{ pet.phone }}</p><div class="contact-actions"><a class="button" href="{{ pet.links.whatsapp }}" rel="noreferrer">{{ icon('chat') }} WhatsApp</a><a class="button secondary" href="{{ pet.links.call }}">{{ icon('phone') }} Call</a></div><p class="field-hint">Prefer a call? No messaging app needed.</p></section>
+    </div>
+  </div>
+  <div class="rescue-details">
+    <section class="care-details" aria-label="Things to know"><h2>A few things about me</h2>{% if pet.medical_notes %}<div class="care-item"><span class="care-icon">{{ icon('shield') }}</span><div><h3>Medical care &amp; diet</h3><p class="preline">{{ pet.medical_notes }}</p></div></div>{% endif %}{% if pet.behavior_notes %}<div class="care-item"><span class="care-icon coral">{{ icon('paw') }}</span><div><h3>Getting to know me</h3><p class="preline">{{ pet.behavior_notes }}</p></div></div>{% endif %}{% if not pet.medical_notes and not pet.behavior_notes %}<p>No extra care notes have been added. My family can tell you more.</p>{% endif %}</section>
+    {% if pet.alternate_phone %}<section class="alternative-contact"><p class="contact-caption">Another familiar voice</p><h2>{{ pet.alternate_name }}</h2><p>{{ pet.alternate_phone }}</p><div class="contact-actions"><a class="button secondary" href="{{ pet.links.alternate_whatsapp }}" rel="noreferrer">{{ icon('chat') }} Message alternative contact</a><a class="button secondary" href="{{ pet.links.alternate_call }}">{{ icon('phone') }} Call alternative contact</a></div></section>{% else %}<aside class="finder-note">{{ icon('paw') }}<p>Sometimes, getting home starts with one kind person.<br><strong>Thanks for being that person.</strong></p></aside>{% endif %}
+  </div>
+  <p class="public-note">{{ icon('shield') }} Rescue details shared by {{ pet.name }}’s owner. DoCaT does not track your location or send messages automatically.</p>
 </article>
 {% endif %}
 {% endblock %}

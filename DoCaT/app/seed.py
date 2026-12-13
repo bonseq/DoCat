@@ -58,8 +58,8 @@ def seed_demo(settings):
         if not pet and (not tag or tag["state"] == "new"):
             db.execute("""INSERT INTO pets(id,owner_id,name,photo,status,medical_notes,
                        behavior_notes,area,contact_name,phone) VALUES (?,?,'Luna','dog',
-                       'normal','Datos ficticios de demostración.','Acercarse con calma.',
-                       'Barrio de ejemplo','Contacto de demostración','+12025550123')""", (DEMO_PET, owner_id))
+                       'normal','Fictional details for demonstration.','Approach calmly and let her come to you.',
+                       'Sample neighbourhood','Demo contact','+12025550123')""", (DEMO_PET, owner_id))
         if not tag:
             db.execute("INSERT INTO tags(public_id,activation_hash,state) VALUES (?,?,'new')",
                        (DEMO_TAG, digest(code)))

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Tag unavailable — DoCaT{% endblock %}
+{% block content %}
+<section class="unclaimed"><span class="unclaimed-icon">{{ icon('tag') }}</span><h1>{% if code == 400 %}This tag link doesn’t look right.{% else %}This profile is no longer available.{% endif %}</h1><p>{% if code == 400 %}Please open the original link stored on the tag and try again.{% else %}The tag may have been deactivated, or the link may be incorrect. Check the tag for any printed contact details.{% endif %}</p><a class="button" href="/">Go to DoCaT {{ icon('arrow') }}</a><p class="muted">If you own this tag, log in to check your pet’s details.</p></section>
+{% endblock %}
