@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DoCaT system architecture",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "DoCaT/output/architecture/docat.html",
+    "repository": {
+      "url": "https://github.com/bonseq/DoCat.git",
+      "revision": "0126f2f3b6ebfba37edfc6e3791e57cea0dab197",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "tag", "type": "external", "label": "NFC tag", "sublabel": "Stable public URL",
+      "sources": [{ "path": "DoCaT/app/seed.py", "line": 69, "end_line": 87 }]
+    },
+    {
+      "id": "finder", "type": "frontend", "label": "Finder’s phone", "sublabel": "Public profile and contact links",
+      "sources": [{ "path": "DoCaT/templates/profile.html", "line": 4, "end_line": 21 }]
+    },
+    {
+      "id": "owner", "type": "frontend", "label": "Owner’s browser", "sublabel": "Dashboard and account forms",
+      "sources": [{ "path": "DoCaT/assets/app.js", "line": 57, "end_line": 75 }, { "path": "DoCaT/templates/home.html", "line": 36, "end_line": 63 }]
+    },
+    {
+      "id": "app", "type": "backend", "label": "FastAPI application", "sublabel": "Routes, views and session checks",
+      "sources": [{ "path": "DoCaT/app/main.py", "line": 93, "end_line": 110 }, { "path": "DoCaT/app/main.py", "line": 160, "end_line": 203 }, { "path": "DoCaT/app/main.py", "line": 205, "end_line": 212 }]
+    },
+    {
+      "id": "rules", "type": "backend", "label": "Pet and tag services", "sublabel": "Ownership and one-use activation",
+      "sources": [{ "path": "DoCaT/app/services.py", "line": 17, "end_line": 22 }, { "path": "DoCaT/app/services.py", "line": 56, "end_line": 81 }, { "path": "DoCaT/app/services.py", "line": 96, "end_line": 108 }]
+    },
+    {
+      "id": "store", "type": "database", "label": "SQLite", "sublabel": "Accounts, sessions, pets and tags",
+      "sources": [{ "path": "DoCaT/app/database.py", "line": 6, "end_line": 51 }, { "path": "DoCaT/app/database.py", "line": 55, "end_line": 78 }]
+    },
+    {
+      "id": "report", "type": "backend", "label": "ReportLab", "sublabel": "Rescue PDF generated in memory",
+      "sources": [{ "path": "DoCaT/app/reporting.py", "line": 15, "end_line": 40 }]
+    }
+  ],
+  "connections": [
+    { "id": "scan", "from": "tag", "to": "finder", "label": "Tap to open", "variant": "emphasis" },
+    { "id": "view-profile", "from": "finder", "to": "app", "label": "Public URL / HTML", "variant": "emphasis" },
+    { "id": "use-dashboard", "from": "owner", "to": "app", "label": "HTTP / JSON or PDF" },
+    { "id": "route-pet-logic", "from": "app", "to": "rules", "label": "Profile and tag operations" },
+    { "id": "persist", "from": "rules", "to": "store", "label": "Read / write pets and tags" },
+    { "id": "account-data", "from": "app", "to": "store", "label": "Check accounts and sessions", "variant": "security" },
+    { "id": "render-sheet", "from": "app", "to": "report", "label": "Verified owner’s pet" }
+  ]
+}
