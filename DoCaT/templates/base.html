@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}DoCaT · by Bongustec{% endblock %}</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/">DoCaT<span>.</span></a><span>by Bongustec</span></header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>Una chapita. Un perfil. Un camino de regreso.<br>DoCaT · MVP del capstone</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

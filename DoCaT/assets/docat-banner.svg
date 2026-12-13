@@ -20,7 +20,7 @@
   <text x="101" y="351" text-anchor="middle" fill="#A6F2D0" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700">NFC</text>
   <rect x="149" y="331" width="160" height="30" rx="7" fill="#1D4249"/>
   <text x="229" y="351" text-anchor="middle" fill="#A6F2D0" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700">BACKEND CAPSTONE</text>
-  <text x="65" y="401" fill="#7FA0A8" font-family="DejaVu Sans, Arial, sans-serif" font-size="12">PROYECTO EN DISEÑO · MVP PLANIFICADO</text>
+  <text x="65" y="401" fill="#7FA0A8" font-family="DejaVu Sans, Arial, sans-serif" font-size="12">MVP LOCAL · EN DESARROLLO</text>
   <g transform="translate(943 92) rotate(10 90 120)">
     <circle cx="90" cy="23" r="29" fill="none" stroke="#AECDD0" stroke-width="9"/>
     <path d="M39 49 Q90 18 141 49 L171 87 L171 228 Q171 251 147 251 L33 251 Q9 251 9 228 L9 87 Z" fill="url(#tag)"/>

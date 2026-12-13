@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro"><p class="eyebrow">IDENTIDAD DIGITAL PARA MASCOTAS</p><h1>Su información,<br>a un toque de distancia.</h1><p>Gestioná sus datos y vinculá su chapita para facilitar el contacto con tu familia.</p></section>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="auth" class="panel narrow">
+  <h2>Tu cuenta de DoCaT</h2><p>No necesitás una cuenta para consultar un perfil público.</p>
+  <form id="auth-form">
+    <label>Email<input name="email" type="email" required autocomplete="username" maxlength="254"></label>
+    <label>Contraseña<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+    <p class="muted">Entre 12 y 128 caracteres. Tu sesión dura una hora por defecto y se borra del navegador al recargar esta página.</p>
+    <div class="actions"><button name="action" value="login">Iniciar sesión</button><button class="secondary" name="action" value="register">Crear cuenta</button></div>
+  </form>
+</section>
+<div id="dashboard" hidden>
+  <div class="actions"><h2 id="account"></h2><button id="logout" class="secondary">Cerrar sesión</button></div>
+  <section class="panel"><h2>Mis mascotas</h2><div id="pets" class="pet-grid"></div></section>
+  <section class="panel"><h2 id="form-title">Crear una mascota</h2>
+    <p>Estos datos estarán disponibles para cualquiera que conozca el enlace de su chapita una vez activada. No incluyas una dirección exacta ni información que quieras mantener privada.</p>
+    <form id="pet-form">
+      <div class="fields">
+        <label>Nombre de la mascota<input name="name" required maxlength="100"></label>
+        <div class="select-field"><label for="pet-photo">Imagen de demostración</label><select id="pet-photo" name="photo"><option value="dog">Perro</option><option value="cat">Gato</option></select></div>
+        <label>Nombre público de contacto<input name="contact_name" required maxlength="100"></label>
+        <label>Teléfono internacional<input name="phone" type="tel" placeholder="+5493510000000" pattern="\+[1-9][0-9]{7,14}" required maxlength="16"></label>
+        <label>Contacto alternativo (opcional)<input name="alternate_name" maxlength="100"></label>
+        <label>Teléfono alternativo (opcional)<input name="alternate_phone" type="tel" pattern="\+[1-9][0-9]{7,14}" maxlength="16"></label>
+        <label>Zona o barrio<input name="area" maxlength="100"></label>
+        <div class="select-field"><label for="pet-status">Estado</label><select id="pet-status" name="status"><option value="normal">Normal</option><option value="perdido">Perdido</option></select></div>
+      </div>
+      <label>Cuidados médicos y dieta<textarea name="medical_notes" maxlength="1000" rows="3"></textarea></label>
+      <label>Comportamiento<textarea name="behavior_notes" maxlength="1000" rows="3"></textarea></label>
+      <label class="check"><input id="public-consent" name="public_consent" type="checkbox" required>Acepto publicar los datos de rescate y contacto en el perfil de esta mascota.</label>
+      <div class="actions"><button type="submit">Guardar mascota</button><button id="cancel-edit" type="button" class="secondary">Limpiar formulario</button></div>
+    </form>
+  </section>
+  <section id="activation" class="panel"><h2>Activar una chapita</h2><p>Usá el identificador de la chapita y el código privado entregado por separado. El código se puede usar una sola vez.</p>
+    <form id="activation-form">
+      <div class="select-field"><label for="activation-pet">Tu mascota</label><select name="pet_id" id="activation-pet" required></select></div>
+      <label>Identificador público (UUID)<input name="public_id" required maxlength="36"></label>
+      <label>Código privado<input name="code" type="password" required minlength="16" maxlength="128" autocomplete="off"></label>
+      <button type="submit">Vincular chapita</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/assets/app.js" defer></script>{% endblock %}
